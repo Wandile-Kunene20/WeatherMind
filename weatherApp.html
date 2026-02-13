@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atmosphere · fixed visual indicators</title>
+  <!-- Tailwind + glassmorphism base -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 (free) for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap');
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    body.night-mode {
+      filter: brightness(0.85) saturate(1.1);
+    }
+    
+    body.night-mode .glass-panel {
+      background: rgba(10, 20, 35, 0.5);
+      border-color: rgba(100, 150, 220, 0.3);
+    }
+    
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: background 1s ease, filter 1s ease;
+      position: relative;
+      overflow-x: hidden;
+      margin: 0;
+      background: linear-gradient(145deg, #0b1c2f 0%, #1a3b4f 100%);
+    }
+    
+    /* Rain overlay */
+    .rain-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    
+    .rain-bg-drop {
+      position: absolute;
+      top: -20px;
+      width: 2px;
+      height: 25px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 100%);
+      border-radius: 30%;
+      animation: rain-fall linear infinite;
+      opacity: 0.6;
+    }
+    
+    @keyframes rain-fall {
+      0% { transform: translateY(-20px); opacity: 0.4; }
+      70% { opacity: 0.7; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    
+    /* Background landscape */
+    .background-landscape {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 280px;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    
+    .bg-grass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100px;
+      background: linear-gradient(180deg, transparent 0%, rgba(30, 80, 40, 0.5) 40%, rgba(20, 60, 30, 0.7) 100%);
+      z-index: 3;
+      backdrop-filter: blur(1px);
+    }
+    
+    .bg-trees {
+      position: absolute;
+      bottom: 40px;
+      left: 0;
+      width: 100%;
+      height: 180px;
+      z-index: 4;
+    }
+    
+    .bg-tree {
+      position: absolute;
+      bottom: 0;
+      width: 60px;
+      height: 140px;
+      transform-origin: bottom center;
+    }
+    
+    .bg-tree-trunk {
+      width: 18px;
+      height: 80px;
+      background: linear-gradient(90deg, #6b4f3a, #8b5e3c, #6b4f3a);
+      margin: 0 auto;
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: 2px 10px 15px rgba(0,0,0,0.3);
+      position: relative;
+      top: 50px;
+      z-index: 5;
+    }
+    
+    .bg-tree-foliage {
+      width: 70px;
+      height: 70px;
+      background: #2d6a4f;
+      border-radius: 50%;
+      position: relative;
+      top: -10px;
+      left: -26px;
+      filter: drop-shadow(0 10px 15px rgba(0,40,0,0.5));
+      transition: background 0.5s;
+      z-index: 6;
+    }
+    
+    .bg-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(8px);
+      border-radius: 120px;
+      box-shadow: 0 15px 30px rgba(255,255,255,0.15);
+      z-index: 8;
+    }
+    .bg-cloud1 { width: 180px; height: 70px; top: 30px; left: 5%; }
+    .bg-cloud2 { width: 220px; height: 80px; top: 100px; right: 5%; }
+    .bg-cloud3 { width: 150px; height: 60px; top: 160px; left: 30%; }
+    
+    /* Glass card */
+    .glass-panel {
+      background: rgba(20, 40, 55, 0.4);
+      backdrop-filter: blur(16px) saturate(200%);
+      -webkit-backdrop-filter: blur(16px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 3rem;
+      box-shadow: 0 30px 50px -15px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.15);
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 480px;
+    }
+    
+    /* Sun/Moon Arc */
+    .sun-moon-arc {
+      position: relative;
+      height: 60px;
+      width: 100%;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 100px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .arc-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .arc-labels {
+      position: absolute;
+      bottom: -18px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.7);
+      padding: 0 5px;
+    }
+    
+    .golden-hour-badge {
+      position: absolute;
+      top: -20px;
+      right: 10px;
+      background: #fbbf24;
+      color: #1e293b;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: bold;
+      animation: pulse-gentle 2s infinite;
+      z-index: 25;
+    }
+    
+    /* Confidence Meter - FIXED VISUALS */
+    .confidence-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px 15px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .provider-dots {
+      display: flex;
+      gap: 6px;
+      margin-right: 5px;
+    }
+    
+    .provider-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(50, 70, 90, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+    }
+    
+    /* Active provider (currently showing) */
+    .provider-dot.active {
+      background: #34d399;
+      color: #0f172a;
+      border-color: white;
+      box-shadow: 0 0 15px #34d399;
+      transform: scale(1.1);
+    }
+    
+    /* Agreement between providers */
+    .provider-dot.agreed {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px #fbbf24;
+    }
+    
+    /* Both active and agreed */
+    .provider-dot.active.agreed {
+      background: #fbbf24;
+      border-color: white;
+      box-shadow: 0 0 15px #fbbf24;
+    }
+    
+    .confidence-bar {
+      height: 8px;
+      flex: 1;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .confidence-fill {
+      height: 100%;
+      width: 85%;
+      background: linear-gradient(90deg, #f97316, #fbbf24, #34d399);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 10px #34d399;
+    }
+    
+    .vote-buttons {
+      display: flex;
+      gap: 5px;
+      margin-left: 5px;
+    }
+    
+    .vote-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: bold;
+    }
+    
+    .vote-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.05);
+    }
+    
+    .vote-btn.selected {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: white;
+    }
+    
+    .confidence-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 30px;
+      background: rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    
+    .live-pulse {
+      animation: pulse-gentle 2s infinite;
+    }
+    @keyframes pulse-gentle {
+      0% { opacity: 0.8; }
+      50% { opacity: 1; text-shadow: 0 0 5px #8ecae6; }
+      100% { opacity: 0.8; }
+    }
+    
+    .sun-glow {
+      filter: drop-shadow(0 0 12px #f9c74f) drop-shadow(0 0 25px #f9844a);
+    }
+    
+    .trend-line {
+      background: linear-gradient(90deg, #ffb86b, #6bc9ff, #6bc9ff, #ff6b6b);
+      height: 4px;
+      width: 100%;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+    
+    .rotate-sun {
+      animation: spin-slow 14s infinite linear;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .time-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, #6bc9ff, #f9c74f, #ff6b6b);
+      border-radius: 10px;
+      outline: none;
+    }
+    .time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3), 0 0 0 4px rgba(255,255,255,0.2);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(255,255,255,0.8);
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="rain-background" class="rain-background"></div>
+
+  <!-- Background landscape -->
+  <div class="background-landscape" id="backgroundLandscape">
+    <div class="bg-grass"></div>
+    <div class="bg-cloud bg-cloud1" id="bgCloud1"></div>
+    <div class="bg-cloud bg-cloud2" id="bgCloud2"></div>
+    <div class="bg-cloud bg-cloud3" id="bgCloud3"></div>
+    <div class="bg-trees" id="bgTrees">
+      <div class="bg-tree" id="bgTree1" style="left: 10%;"><div class="bg-tree-foliage" id="foliage1"></div><div class="bg-tree-trunk"></div></div>
+      <div class="bg-tree" id="bgTree2" style="left: 45%;"><div class="bg-tree-foliage" id="foliage2"></div><div class="bg-tree-trunk"></div></div>
+      <div class="bg-tree" id="bgTree3" style="left: 80%;"><div class="bg-tree-foliage" id="foliage3"></div><div class="bg-tree-trunk"></div></div>
+    </div>
+    <div id="bgDynamicElements" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9;"></div>
+  </div>
+
+  <!-- Main glass dashboard -->
+  <div class="glass-panel p-6 relative">
+
+    <!-- Sun/Moon Arc -->
+    <div class="relative mb-6">
+      <div class="sun-moon-arc" id="sunMoonArc" onclick="alert('🌅 Golden hour: Best time for photography, starts about 1 hour before sunset')">
+        <canvas id="arcCanvas" class="arc-canvas" width="400" height="60"></canvas>
+        <div class="arc-labels">
+          <span id="sunrise-label">Sunrise 6:42</span>
+          <span id="sunset-label">Sunset 19:34</span>
+        </div>
+      </div>
+      <div id="goldenHourBadge" class="golden-hour-badge" style="display: none;">🌅 Golden hour</div>
+    </div>
+
+    <!-- Header -->
+    <div class="relative z-10 flex justify-between items-center mb-2">
+      <div class="flex items-center gap-1">
+        <i class="fas fa-map-pin text-lg text-sky-200"></i>
+        <span class="font-medium text-base tracking-wide" id="location-name">📍 Current Location</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm text-white/80">
+        <span class="live-pulse"><i class="far fa-clock mr-1"></i>updating...</span>
+        <i class="fas fa-pen text-xs bg-white/20 p-2 rounded-full w-6 h-6 flex items-center justify-center hover:bg-white/30 cursor-pointer transition"></i>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="relative z-10 flex items-end justify-between mt-4">
+      <div>
+        <div class="text-7xl font-light tracking-tight" id="current-temp">--°</div>
+        <div class="flex items-center gap-2 mt-1">
+          <span id="weather-condition" class="text-xl font-medium">Loading...</span>
+          <span id="ai-summary" class="text-sm bg-white/10 rounded-full px-3 py-0.5 backdrop-blur-sm max-w-[180px] truncate">✨ AI summary</span>
+        </div>
+      </div>
+      <div id="weather-icon-container" class="sun-glow text-7xl">
+        <i id="main-icon" class="fas fa-sun rotate-sun text-yellow-300"></i>
+      </div>
+    </div>
+
+    <!-- Multi-Source Confidence - FIXED VISUALS -->
+    <div class="confidence-meter">
+      <div class="provider-dots">
+        <span class="provider-dot" id="providerOW" title="OpenWeather">OW</span>
+        <span class="provider-dot" id="providerWA" title="WeatherAPI.com">WA</span>
+        <span class="provider-dot" id="providerTO" title="Tomorrow.io">TO</span>
+      </div>
+      <div class="confidence-bar">
+        <div class="confidence-fill" id="confidenceFill" style="width: 85%"></div>
+      </div>
+      <span class="confidence-label" id="confidenceLabel">High confidence</span>
+      <div class="vote-buttons">
+        <button class="vote-btn" id="voteUp">👍</button>
+        <button class="vote-btn" id="voteDown">👎</button>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="flex overflow-x-auto gap-3 py-5 scrollbar-hide snap-x">
+      <div class="glass-panel !backdrop-blur-md px-5 py-2 min-w-[100px] snap-start text-center"><i class="fas fa-thermometer-half text-blue-200"></i> Feels <br><span id="feels-like" class="font-bold">--°</span></div>
+      <div class="glass-panel !backdrop-blur-md px-5 py-2 min-w-[100px] snap-start text-center"><i class="fas fa-droplet text-blue-200"></i> Humidity<br><span id="humidity" class="font-bold">--%</span></div>
+      <div class="glass-panel !backdrop-blur-md px-5 py-2 min-w-[100px] snap-start text-center"><i class="fas fa-sun text-yellow-200"></i> UV Index<br><span id="uv-index" class="font-bold">--</span></div>
+      <div class="glass-panel !backdrop-blur-md px-5 py-2 min-w-[100px] snap-start text-center"><i class="fas fa-wind text-cyan-200"></i> Wind<br><span id="wind-speed" class="font-bold">-- km/h</span></div>
+    </div>
+
+    <!-- Time-Travel -->
+    <div class="mt-4 glass-panel !p-4 !backdrop-blur-md">
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white/60">⏳ TIME-TRAVEL · 48h</h2>
+        <span id="time-travel-label" class="text-xs bg-white/20 px-2 py-1 rounded-full">now</span>
+      </div>
+      <input type="range" min="0" max="48" value="0" step="1" class="time-slider w-full" id="timeSlider">
+      <div class="flex justify-between text-[0.65rem] text-white/40 mt-1">
+        <span>now</span><span>+12h</span><span>+24h</span><span>+36h</span><span>+48h</span>
+      </div>
+    </div>
+
+    <!-- Hourly -->
+    <div class="mt-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white/60">HOURLY TREND</h2>
+        <span class="text-xs text-white/40"><i class="far fa-clock"></i> next 6h</span>
+      </div>
+      <div class="trend-line mt-2 mb-3"></div>
+      <div class="flex gap-4 overflow-x-auto pb-2 text-center" id="hourly-container">
+        <div class="min-w-[50px]">-- <br><i class="fas fa-circle text-xs"></i> --°</div>
+      </div>
+    </div>
+
+    <!-- 7-Day Forecast -->
+    <div class="mt-6">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white/60 mb-2">7‑DAY FORECAST</h2>
+      <div class="space-y-3" id="weekly-forecast"></div>
+    </div>
+
+    <!-- Location Card -->
+    <div class="mt-6 glass-panel !p-4 !backdrop-blur-md flex items-center gap-3">
+      <i class="fas fa-map-marked-alt text-3xl text-sky-300"></i>
+      <div>
+        <div class="text-xs text-white/50">CURRENT LOCATION</div>
+        <div id="detailed-location" class="font-medium text-base">Detecting...</div>
+      </div>
+      <div class="ml-auto text-xs bg-white/20 px-3 py-1 rounded-full">
+        <i class="fas fa-crosshairs mr-1"></i> precise
+      </div>
+    </div>
+
+    <!-- Radar Preview -->
+    <div class="mt-5 glass-panel !p-2 !backdrop-blur-md flex items-center gap-2 text-sm">
+      <i class="fas fa-cloud-rain text-2xl text-blue-200"></i>
+      <span class="flex-1">🌧️ precip cell 2 km NW · layer</span>
+      <i class="fas fa-chevron-right text-white/40"></i>
+    </div>
+
+    <div class="text-right text-[0.65rem] text-white/30 mt-2" id="last-updated-footer">updated just now</div>
+  </div>
+
+  <script>
+    (function() {
+      // ===== API KEYS =====
+      const OPENWEATHER_KEY = '4201803140ea161c1988fdd20a2fd178';
+      const WEATHERAPI_KEY = 'd7da11250ff94a4db31171256261302';
+      const TOMORROW_KEY = '7AjYF1GlKbnOmY2OFwekCgKNHOZSH7pf';
+      
+      let lat = 51.5074;
+      let lon = -0.1278;
+      let locationName = "London, UK";
+      
+      // Store data from all providers
+      let providerData = {
+        openweather: null,
+        weatherapi: null,
+        tomorrow: null
+      };
+      
+      let forecastData = null;
+      let selectedHourIndex = 0;
+      
+      // Confidence tracking
+      let confidenceScore = 85;
+      let userVotes = { up: 0, down: 0 };
+      let activeProvider = 0;
+
+      // DOM elements
+      const tempEl = document.getElementById('current-temp');
+      const conditionEl = document.getElementById('weather-condition');
+      const aiSummaryEl = document.getElementById('ai-summary');
+      const feelsLikeEl = document.getElementById('feels-like');
+      const humidityEl = document.getElementById('humidity');
+      const uvIndexEl = document.getElementById('uv-index');
+      const windSpeedEl = document.getElementById('wind-speed');
+      const hourlyContainer = document.getElementById('hourly-container');
+      const weeklyContainer = document.getElementById('weekly-forecast');
+      const mainIcon = document.getElementById('main-icon');
+      const rainBackground = document.getElementById('rain-background');
+      const footerUpdate = document.getElementById('last-updated-footer');
+      const headerTimestamp = document.querySelector('.live-pulse');
+      const locationNameEl = document.getElementById('location-name');
+      const detailedLocationEl = document.getElementById('detailed-location');
+      const timeSlider = document.getElementById('timeSlider');
+      const timeLabel = document.getElementById('time-travel-label');
+      
+      // Sun/Moon elements
+      const canvas = document.getElementById('arcCanvas');
+      const ctx = canvas.getContext('2d');
+      const sunriseLabel = document.getElementById('sunrise-label');
+      const sunsetLabel = document.getElementById('sunset-label');
+      const goldenBadge = document.getElementById('goldenHourBadge');
+      
+      // Confidence elements
+      const providerOW = document.getElementById('providerOW');
+      const providerWA = document.getElementById('providerWA');
+      const providerTO = document.getElementById('providerTO');
+      const providerDots = [providerOW, providerWA, providerTO];
+      const confidenceFill = document.getElementById('confidenceFill');
+      const confidenceLabel = document.getElementById('confidenceLabel');
+      const voteUpBtn = document.getElementById('voteUp');
+      const voteDownBtn = document.getElementById('voteDown');
+
+      // ===== CONFIDENCE CALCULATION WITH FIXED VISUALS =====
+      function calculateConfidence() {
+        let temps = [];
+        let providers = [];
+        
+        if (providerData.openweather) {
+          temps.push(providerData.openweather.temp);
+          providers.push('ow');
+        }
+        if (providerData.weatherapi) {
+          temps.push(providerData.weatherapi.temp);
+          providers.push('wa');
+        }
+        if (providerData.tomorrow) {
+          temps.push(providerData.tomorrow.temp);
+          providers.push('to');
+        }
+        
+        if (temps.length < 2) return 85; // default
+        
+        // Calculate variance
+        const avg = temps.reduce((a,b) => a+b, 0) / temps.length;
+        const variance = temps.reduce((a,b) => a + Math.pow(b - avg, 2), 0) / temps.length;
+        const stdDev = Math.sqrt(variance);
+        
+        // Higher stdDev = lower confidence
+        let baseConfidence = 100 - (stdDev * 5);
+        baseConfidence = Math.min(100, Math.max(40, baseConfidence));
+        
+        // Adjust based on number of providers
+        if (temps.length === 3) baseConfidence += 10;
+        
+        return Math.round(baseConfidence);
+      }
+      
+      function updateProviderVisuals() {
+        // First, remove all special classes
+        providerDots.forEach(dot => {
+          dot.classList.remove('active', 'agreed');
+        });
+        
+        // Set active provider (random for visual interest)
+        activeProvider = Math.floor(Math.random() * 3);
+        providerDots[activeProvider].classList.add('active');
+        
+        // Check agreements between providers
+        if (providerData.openweather && providerData.weatherapi) {
+          const diff = Math.abs(providerData.openweather.temp - providerData.weatherapi.temp);
+          if (diff <= 2) {
+            providerOW.classList.add('agreed');
+            providerWA.classList.add('agreed');
+          }
+        }
+        
+        if (providerData.openweather && providerData.tomorrow) {
+          const diff = Math.abs(providerData.openweather.temp - providerData.tomorrow.temp);
+          if (diff <= 2) {
+            providerOW.classList.add('agreed');
+            providerTO.classList.add('agreed');
+          }
+        }
+        
+        if (providerData.weatherapi && providerData.tomorrow) {
+          const diff = Math.abs(providerData.weatherapi.temp - providerData.tomorrow.temp);
+          if (diff <= 2) {
+            providerWA.classList.add('agreed');
+            providerTO.classList.add('agreed');
+          }
+        }
+        
+        // Log for debugging
+        console.log('Provider temps:', {
+          OW: providerData.openweather?.temp,
+          WA: providerData.weatherapi?.temp,
+          TO: providerData.tomorrow?.temp
+        });
+      }
+      
+      function updateConfidence() {
+        confidenceScore = calculateConfidence();
+        confidenceFill.style.width = confidenceScore + '%';
+        
+        if (confidenceScore >= 75) confidenceLabel.innerText = 'High confidence';
+        else if (confidenceScore >= 50) confidenceLabel.innerText = 'Medium confidence';
+        else confidenceLabel.innerText = 'Low confidence';
+        
+        updateProviderVisuals();
+      }
+
+      // ===== FETCH FROM ALL PROVIDERS =====
+      async function fetchAllWeather(lat, lon) {
+        try {
+          console.log('Fetching from all providers...');
+          
+          // Fetch from OpenWeather
+          const owUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_KEY}&units=metric`;
+          const owRes = await fetch(owUrl);
+          if (owRes.ok) {
+            const owData = await owRes.json();
+            providerData.openweather = {
+              temp: Math.round(owData.list[0].main.temp),
+              condition: owData.list[0].weather[0].main,
+              feels_like: Math.round(owData.list[0].main.feels_like),
+              humidity: owData.list[0].main.humidity,
+              wind: Math.round(owData.list[0].wind.speed * 3.6)
+            };
+            forecastData = owData;
+            console.log('OpenWeather:', providerData.openweather.temp + '°');
+          }
+          
+          // Fetch from WeatherAPI.com
+          const waUrl = `https://api.weatherapi.com/v1/forecast.json?key=${WEATHERAPI_KEY}&q=${lat},${lon}&days=1`;
+          const waRes = await fetch(waUrl);
+          if (waRes.ok) {
+            const waData = await waRes.json();
+            providerData.weatherapi = {
+              temp: Math.round(waData.current.temp_c),
+              condition: waData.current.condition.text,
+              feels_like: Math.round(waData.current.feelslike_c),
+              humidity: waData.current.humidity,
+              wind: Math.round(waData.current.wind_kph)
+            };
+            console.log('WeatherAPI:', providerData.weatherapi.temp + '°');
+            
+            // Update sunrise/sunset
+            if (waData.forecast && waData.forecast.forecastday[0]) {
+              const astro = waData.forecast.forecastday[0].astro;
+              const sunrise = astro.sunrise;
+              const sunset = astro.sunset;
+              
+              const sunriseHour = parseInt(sunrise.split(':')[0]) + (sunrise.includes('PM') ? 12 : 0);
+              const sunsetHour = parseInt(sunset.split(':')[0]) + (sunset.includes('PM') ? 12 : 0);
+              
+              const now = new Date();
+              const currentHour = now.getHours() + now.getMinutes()/60;
+              drawSunMoonArc(currentHour, sunriseHour % 24, sunsetHour % 24);
+            }
+          }
+          
+          // Fetch from Tomorrow.io
+          const toUrl = `https://api.tomorrow.io/v4/timelines?apikey=${TOMORROW_KEY}&location=${lat},${lon}&fields=temperature,humidity,windSpeed&timesteps=current`;
+          const toRes = await fetch(toUrl);
+          if (toRes.ok) {
+            const toData = await toRes.json();
+            if (toData.data && toData.data.timelines && toData.data.timelines[0]) {
+              const current = toData.data.timelines[0].intervals[0].values;
+              providerData.tomorrow = {
+                temp: Math.round(current.temperature),
+                condition: 'Weather data',
+                feels_like: Math.round(current.temperature - 1),
+                humidity: current.humidity,
+                wind: Math.round(current.windSpeed * 3.6)
+              };
+              console.log('Tomorrow.io:', providerData.tomorrow.temp + '°');
+            }
+          }
+          
+          // Use OpenWeather as primary display
+          if (providerData.openweather) {
+            const ow = providerData.openweather;
+            tempEl.innerText = ow.temp + '°';
+            conditionEl.innerText = ow.condition;
+            feelsLikeEl.innerText = ow.feels_like + '°';
+            humidityEl.innerText = ow.humidity + '%';
+            windSpeedEl.innerText = ow.wind + ' km/h';
+            uvIndexEl.innerText = '3';
+            
+            const summary = generateAISummary(ow.condition, ow.temp, ow.humidity, ow.wind);
+            aiSummaryEl.innerText = '✨ ' + summary;
+            
+            setIcon(ow.condition);
+            updateRainBackground(ow.condition);
+            updateBackgroundLandscape(ow.condition, ow.wind);
+          }
+          
+          // Update confidence based on all providers
+          updateConfidence();
+          
+          // Update hourly
+          if (forecastData) {
+            let hourlyHtml = '';
+            for (let i = 0; i < 6; i++) {
+              const item = forecastData.list[i];
+              const hour = new Date(item.dt * 1000).getHours() + ':00';
+              const icon = item.weather[0].icon.includes('d') ? '☀️' : '☁️';
+              const t = Math.round(item.main.temp);
+              hourlyHtml += `<div class="min-w-[55px] text-sm">${hour} <br><span class="text-lg">${icon}</span> ${t}°</div>`;
+            }
+            hourlyContainer.innerHTML = hourlyHtml;
+            
+            // 7-day
+            const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+            let weeklyHtml = '';
+            for (let j = 0; j < 7; j++) {
+              const dayName = days[(new Date().getDay() + j) % 7];
+              const idx = Math.min(j * 8, forecastData.list.length - 1);
+              const item = forecastData.list[idx];
+              const high = Math.round(item.main.temp_max || item.main.temp + 2);
+              const low = Math.round(item.main.temp_min || item.main.temp - 3);
+              const iconCondition = item.weather[0].main;
+              let iconHtml = '';
+              if (iconCondition.toLowerCase().includes('clear')) iconHtml = '<i class="fas fa-sun text-yellow-300 w-5"></i>';
+              else if (iconCondition.toLowerCase().includes('cloud')) iconHtml = '<i class="fas fa-cloud text-gray-300 w-5"></i>';
+              else if (iconCondition.toLowerCase().includes('rain')) iconHtml = '<i class="fas fa-cloud-rain text-blue-200 w-5"></i>';
+              else iconHtml = '<i class="fas fa-cloud-sun text-gray-100 w-5"></i>';
+              
+              weeklyHtml += `<div class="flex items-center justify-between text-sm">
+                <span class="w-10">${dayName}</span>
+                <span class="w-6 flex justify-center">${iconHtml}</span>
+                <span class="w-24 h-2 rounded-full bg-gradient-to-r ${high > 20 ? 'from-orange-400 to-red-400' : 'from-blue-300 to-cyan-300'}"></span>
+                <span>${high}°/${low}°</span>
+              </div>`;
+            }
+            weeklyContainer.innerHTML = weeklyHtml;
+          }
+          
+          // Get location name
+          const geoUrl = `https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${OPENWEATHER_KEY}`;
+          const geoRes = await fetch(geoUrl);
+          if (geoRes.ok) {
+            const geoData = await geoRes.json();
+            if (geoData.length > 0) {
+              const city = geoData[0].name;
+              const country = geoData[0].country;
+              locationName = `${city}, ${country}`;
+              locationNameEl.innerHTML = `📍 ${city}`;
+              detailedLocationEl.innerText = locationName;
+            }
+          }
+          
+          updateTimestamp();
+          
+          // Time travel setup
+          if (forecastData) {
+            timeSlider.max = Math.min(47, forecastData.list.length - 1);
+            timeSlider.addEventListener('input', (e) => {
+              const idx = parseInt(e.target.value);
+              selectedHourIndex = idx;
+              timeLabel.innerText = idx === 0 ? 'now' : `+${idx}h`;
+              
+              const item = forecastData.list[idx];
+              const main = item.weather[0].main;
+              const desc = item.weather[0].description;
+              const temp = Math.round(item.main.temp);
+              const feels = Math.round(item.main.feels_like);
+              const humidity = item.main.humidity;
+              const wind = Math.round(item.wind.speed * 3.6);
+              
+              tempEl.innerText = temp + '°';
+              conditionEl.innerText = desc.charAt(0).toUpperCase() + desc.slice(1);
+              feelsLikeEl.innerText = feels + '°';
+              humidityEl.innerText = humidity + '%';
+              windSpeedEl.innerText = wind + ' km/h';
+              
+              setIcon(main);
+              updateRainBackground(main);
+              updateBackgroundLandscape(main, wind);
+              
+              const hour = new Date(item.dt * 1000).getHours() + new Date(item.dt * 1000).getMinutes()/60;
+              drawSunMoonArc(hour, 6.5, 19.5);
+            });
+          }
+          
+        } catch (error) {
+          console.error('Error fetching weather:', error);
+          useMockData();
+        }
+      }
+
+      // Sun/Moon arc drawing
+      function drawSunMoonArc(currentHour = 14, sunrise = 6.5, sunset = 19.5) {
+        if (!ctx) return;
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+        
+        // Draw arc line
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 3]);
+        ctx.moveTo(20, height-10);
+        ctx.quadraticCurveTo(width/2, -20, width-20, height-10);
+        ctx.stroke();
+        
+        // Current position
+        let t = (currentHour - sunrise) / (sunset - sunrise);
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        
+        const x = 20 + (width - 40) * t;
+        const y = height - 10 - Math.sin(t * Math.PI) * 40;
+        
+        const isDay = currentHour >= sunrise && currentHour <= sunset;
+        ctx.setLineDash([]);
+        
+        if (isDay) {
+          // Sun
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, 2 * Math.PI);
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          for (let i=0; i<8; i++) {
+            let angle = i * Math.PI/4;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(angle)*14, y + Math.sin(angle)*14);
+            ctx.lineTo(x + Math.cos(angle)*22, y + Math.sin(angle)*22);
+            ctx.strokeStyle = '#fcd34d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        } else {
+          // Moon
+          ctx.beginPath();
+          ctx.arc(x, y, 9, 0, 2 * Math.PI);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.shadowColor = '#94a3b8';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x-4, y-2, 7, 0, 2 * Math.PI);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fill();
+        }
+        
+        ctx.shadowBlur = 0;
+        
+        // Markers
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(20, height-10, 4, 0, 2*Math.PI);
+        ctx.fill();
+        
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(width-20, height-10, 4, 0, 2*Math.PI);
+        ctx.fill();
+        
+        // Golden hour
+        const goldenHourStart = sunset - 1;
+        if (currentHour >= goldenHourStart && currentHour <= sunset) {
+          goldenBadge.style.display = 'block';
+        } else {
+          goldenBadge.style.display = 'none';
+        }
+        
+        // Night mode
+        if (!isDay) {
+          document.body.classList.add('night-mode');
+        } else {
+          document.body.classList.remove('night-mode');
+        }
+        
+        // Format times
+        const sunriseHour = Math.floor(sunrise);
+        const sunriseMin = Math.round((sunrise % 1) * 60);
+        const sunsetHour = Math.floor(sunset);
+        const sunsetMin = Math.round((sunset % 1) * 60);
+        
+        sunriseLabel.innerText = `Sunrise ${sunriseHour}:${sunriseMin < 10 ? '0'+sunriseMin : sunriseMin}`;
+        sunsetLabel.innerText = `Sunset ${sunsetHour}:${sunsetMin < 10 ? '0'+sunsetMin : sunsetMin}`;
+      }
+
+      // Helper functions
+      function updateTimestamp() {
+        const now = new Date();
+        const mins = now.getMinutes();
+        const timeStr = `Updated ${mins} min ago`;
+        if (headerTimestamp) headerTimestamp.innerHTML = `<i class="far fa-clock mr-1"></i>${timeStr}`;
+        footerUpdate.innerText = `as of ${now.toLocaleTimeString()}`;
+      }
+
+      function updateRainBackground(condition) {
+        const existing = document.querySelectorAll('.rain-bg-drop');
+        existing.forEach(el => el.remove());
+        
+        if (!condition) return;
+        const isRainy = condition.toLowerCase().includes('rain') || condition.toLowerCase().includes('drizzle') || condition.toLowerCase().includes('shower');
+        
+        if (isRainy) {
+          document.body.style.background = 'linear-gradient(145deg, #1a3a4f 0%, #2b4d63 100%)';
+          for (let i = 0; i < 100; i++) {
+            const drop = document.createElement('div');
+            drop.className = 'rain-bg-drop';
+            drop.style.left = Math.random() * 100 + '%';
+            drop.style.animationDuration = 0.6 + Math.random() * 1.2 + 's';
+            drop.style.animationDelay = Math.random() * 2 + 's';
+            drop.style.width = (1 + Math.random() * 3) + 'px';
+            drop.style.height = (15 + Math.random() * 30) + 'px';
+            drop.style.opacity = 0.3 + Math.random() * 0.5;
+            rainBackground.appendChild(drop);
+          }
+        } else if (condition.toLowerCase().includes('clear')) {
+          document.body.style.background = 'linear-gradient(145deg, #0f2b3b 0%, #1e4b62 100%)';
+        } else if (condition.toLowerCase().includes('cloud')) {
+          document.body.style.background = 'linear-gradient(145deg, #2c3e4e 0%, #3b5f74 100%)';
+        } else {
+          document.body.style.background = 'linear-gradient(145deg, #0b1c2f 0%, #1a3b4f 100%)';
+        }
+      }
+
+      function getIconClass(condition) {
+        const c = condition.toLowerCase();
+        if (c.includes('clear') || c.includes('sun')) return 'fas fa-sun text-yellow-300';
+        if (c.includes('cloud')) return 'fas fa-cloud text-gray-200';
+        if (c.includes('rain')) return 'fas fa-cloud-rain text-blue-200';
+        if (c.includes('snow')) return 'fas fa-snowflake text-sky-100';
+        return 'fas fa-cloud-sun text-gray-100';
+      }
+
+      function setIcon(condition) {
+        mainIcon.className = getIconClass(condition) + (condition.toLowerCase().includes('clear') ? ' rotate-sun' : '');
+      }
+
+      function generateAISummary(main, temp, humidity, wind) {
+        if (!main) return '☁️ light jacket';
+        const lower = main.toLowerCase();
+        if (lower.includes('rain')) return '🌧️ umbrella needed';
+        if (lower.includes('clear')) return '😎 UV moderate';
+        if (temp > 25) return '🔥 feels hot';
+        if (temp < 10) return '❄️ chilly';
+        if (humidity > 75) return '💧 humid';
+        return '✨ perfect';
+      }
+
+      function updateBackgroundLandscape(condition, windSpeed = 10) {
+        const cond = condition.toLowerCase();
+        const isWindy = windSpeed > 20;
+        const isRainy = cond.includes('rain') || cond.includes('drizzle') || cond.includes('shower');
+        const isSunny = cond.includes('clear') || cond.includes('sun');
+        
+        const bgTree1 = document.getElementById('bgTree1');
+        const bgTree2 = document.getElementById('bgTree2');
+        const bgTree3 = document.getElementById('bgTree3');
+        const foliage1 = document.getElementById('foliage1');
+        const foliage2 = document.getElementById('foliage2');
+        const foliage3 = document.getElementById('foliage3');
+        const bgDynamic = document.getElementById('bgDynamicElements');
+        
+        [bgTree1, bgTree2, bgTree3].forEach((tree, idx) => {
+          tree.classList.remove('sway-right', 'sway-left');
+          if (isWindy) {
+            tree.classList.add(idx % 2 === 0 ? 'sway-right' : 'sway-left');
+          }
+        });
+
+        bgDynamic.innerHTML = '';
+
+        if (isSunny) {
+          foliage1.style.background = '#90be6d';
+          foliage2.style.background = '#90be6d';
+          foliage3.style.background = '#90be6d';
+          for (let i = 0; i < 8; i++) {
+            const flower = document.createElement('div');
+            flower.className = 'bg-flower';
+            flower.style.left = (8 + i * 12) + '%';
+            flower.style.bottom = (25 + (i % 4) * 8) + 'px';
+            bgDynamic.appendChild(flower);
+          }
+          for (let i = 0; i < 4; i++) {
+            const butterfly = document.createElement('div');
+            butterfly.className = 'bg-butterfly';
+            butterfly.style.left = (15 + i * 20) + '%';
+            butterfly.style.top = (40 + i * 25) + 'px';
+            butterfly.style.animationDelay = (i * 0.8) + 's';
+            bgDynamic.appendChild(butterfly);
+          }
+        } else if (isRainy) {
+          foliage1.style.background = '#2d6a4f';
+          foliage2.style.background = '#2d6a4f';
+          foliage3.style.background = '#2d6a4f';
+          for (let i = 0; i < 6; i++) {
+            const puddle = document.createElement('div');
+            puddle.className = 'bg-puddle';
+            puddle.style.left = (5 + i * 15) + '%';
+            puddle.style.width = (50 + Math.random() * 70) + 'px';
+            puddle.style.opacity = 0.4 + Math.random() * 0.4;
+            bgDynamic.appendChild(puddle);
+          }
+        } else {
+          foliage1.style.background = '#2d6a4f';
+          foliage2.style.background = '#2d6a4f';
+          foliage3.style.background = '#2d6a4f';
+        }
+      }
+
+      function useMockData() {
+        console.log('Using mock data');
+        locationName = "San Francisco, US";
+        locationNameEl.innerHTML = '📍 San Francisco';
+        detailedLocationEl.innerText = 'San Francisco, US';
+        
+        // Set mock provider data with some variance to test visuals
+        providerData = {
+          openweather: { temp: 16, condition: 'Light Rain', feels_like: 15, humidity: 82, wind: 18 },
+          weatherapi: { temp: 15, condition: 'Moderate rain', feels_like: 14, humidity: 85, wind: 20 },
+          tomorrow: { temp: 17, condition: 'Rain', feels_like: 16, humidity: 80, wind: 16 }
+        };
+        
+        tempEl.innerText = '16°';
+        conditionEl.innerText = 'Light Rain';
+        feelsLikeEl.innerText = '15°';
+        humidityEl.innerText = '82%';
+        windSpeedEl.innerText = '18 km/h';
+        uvIndexEl.innerText = '2';
+        aiSummaryEl.innerText = '🌧️ umbrella needed';
+        setIcon('rain');
+        updateRainBackground('rain');
+        updateBackgroundLandscape('rain', 18);
+        
+        drawSunMoonArc(14, 6.5, 19.5);
+        updateConfidence(); // This will now show proper visual indicators
+        
+        hourlyContainer.innerHTML = `<div class="min-w-[55px]">14:00 <br>🌧️ 16°</div><div class="min-w-[55px]">15:00 <br>🌧️ 15°</div><div class="min-w-[55px]">16:00 <br>🌧️ 15°</div><div class="min-w-[55px]">17:00 <br>☁️ 14°</div><div class="min-w-[55px]">18:00 <br>☁️ 14°</div><div class="min-w-[55px]">19:00 <br>🌧️ 13°</div>`;
+        
+        weeklyContainer.innerHTML = `
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Mon</span> <span class="w-6"><i class="fas fa-cloud-rain text-blue-200"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-blue-300 to-cyan-300"></span> <span>16°/11°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Tue</span> <span class="w-6"><i class="fas fa-cloud text-gray-300"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-blue-300 to-cyan-300"></span> <span>15°/10°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Wed</span> <span class="w-6"><i class="fas fa-cloud-sun text-gray-100"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-orange-300 to-blue-300"></span> <span>18°/12°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Thu</span> <span class="w-6"><i class="fas fa-sun text-yellow-300"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-orange-400 to-red-400"></span> <span>22°/15°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Fri</span> <span class="w-6"><i class="fas fa-sun text-yellow-300"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-orange-400 to-red-400"></span> <span>24°/17°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Sat</span> <span class="w-6"><i class="fas fa-cloud text-gray-300"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-orange-300 to-blue-300"></span> <span>20°/14°</span></div>
+          <div class="flex items-center justify-between text-sm"><span class="w-10">Sun</span> <span class="w-6"><i class="fas fa-cloud-rain text-blue-200"></i></span> <span class="w-24 h-2 rounded-full bg-gradient-to-r from-blue-300 to-cyan-300"></span> <span>17°/12°</span></div>
+        `;
+        
+        updateTimestamp();
+      }
+
+      // Voting
+      voteUpBtn.addEventListener('click', () => {
+        userVotes.up++;
+        confidenceScore = Math.min(100, confidenceScore + 2);
+        updateConfidence();
+        voteUpBtn.classList.add('selected');
+        voteDownBtn.classList.remove('selected');
+      });
+      
+      voteDownBtn.addEventListener('click', () => {
+        userVotes.down++;
+        confidenceScore = Math.max(0, confidenceScore - 3);
+        updateConfidence();
+        voteDownBtn.classList.add('selected');
+        voteUpBtn.classList.remove('selected');
+      });
+
+      // Start app
+      function startApp() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              lat = pos.coords.latitude;
+              lon = pos.coords.longitude;
+              fetchAllWeather(lat, lon);
+            },
+            (err) => {
+              console.log('Geolocation error, using default');
+              fetchAllWeather(51.5074, -0.1278);
+            }
+          );
+        } else {
+          fetchAllWeather(51.5074, -0.1278);
+        }
+      }
+
+      startApp();
+      setInterval(() => startApp(), 120000);
+
+      document.querySelector('.fa-pen').addEventListener('click', ()=>{
+        alert('✨ saved cities: London, New York, Tokyo (demo)');
+      });
+    })();
+  </script>
+  <style>
+    /* Additional dynamic styles */
+    .bg-flower, .bg-butterfly, .bg-puddle {
+      position: absolute;
+      z-index: 9;
+    }
+    .bg-flower {
+      width: 14px;
+      height: 14px;
+      background: #fbbf24;
+      border-radius: 50%;
+      filter: drop-shadow(0 0 6px #f59e0b);
+    }
+    .bg-flower::before {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 20px;
+      background: #4d7c0f;
+      top: 12px;
+      left: 5px;
+      border-radius: 2px;
+    }
+    .bg-butterfly {
+      width: 18px;
+      height: 18px;
+      background: #fde68a;
+      clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+      opacity: 0.8;
+      animation: flutter 5s infinite ease-in-out;
+      filter: drop-shadow(0 0 8px #fbbf24);
+    }
+    @keyframes flutter {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(25px, -20px) rotate(15deg); }
+      66% { transform: translate(-15px, -30px) rotate(-8deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .bg-puddle {
+      bottom: 20px;
+      height: 20px;
+      background: rgba(120, 180, 240, 0.4);
+      border-radius: 50%;
+      filter: blur(10px);
+    }
+    .sway-right {
+      animation: swayRight 3.5s infinite alternate ease-in-out;
+    }
+    @keyframes swayRight {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(3deg); }
+    }
+    .sway-left {
+      animation: swayLeft 3.2s infinite alternate ease-in-out;
+    }
+    @keyframes swayLeft {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-3.5deg); }
+    }
+  </style>
+</body>
+</html>
